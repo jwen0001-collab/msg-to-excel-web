@@ -5,10 +5,28 @@ const $ = id => document.getElementById(id);
 const domParser = new DOMParser();
 let files = [];
 let busy = false;
+let waitTimer;
+function setState(state) {
+  $('export-panel').dataset.state = state;
+  $('export-panel').setAttribute('aria-busy', String(state === 'busy'));
+  $('waiting').hidden = state !== 'busy';
+  $('go-label').textContent = state === 'busy' ? 'Creating your Excel…' : 'Create my Excel';
+  clearInterval(waitTimer);
+  if (state === 'busy') {
+    const started = Date.now();
+    $('elapsed').textContent = '0s';
+    waitTimer = setInterval(() => { $('elapsed').textContent = `${Math.floor((Date.now() - started) / 1000)}s`; }, 1000);
+  }
+}
+
+function clearDownloads() {
+  $('results').querySelectorAll('a[download]').forEach(link => URL.revokeObjectURL(link.href));
+  $('results').replaceChildren();
+}
 $('url').value = DEFAULT_BASE_URL;
 $('model').value = DEFAULT_MODEL;
 if (import.meta.env.VITE_AI_RELAY_PATH) {
-  $('key-help').textContent = 'Ready to use with deepseek-flash. Only your API key is required. Requests are forwarded through this website; no deployment secrets need to be configured.';
+  $('key-help').textContent = 'Ready for deepseek-flash. Only your API key is needed. AI requests are forwarded through this website.';
 }
 
 function setFiles(list) {
@@ -18,6 +36,10 @@ function setFiles(list) {
   $('picked').replaceChildren(...files.map(f => li(f.name)));
   if (skipped) $('picked').append(li(`Skipped ${skipped} file(s) that are not .msg files.`, 'warn'));
   $('go').disabled = !files.length;
+  $('file-count').textContent = `${files.length} file${files.length === 1 ? '' : 's'}`;
+  clearDownloads();
+  setState('idle');
+  $('ai-error').hidden = true;
   $('status').textContent = '';
 }
 
@@ -49,6 +71,7 @@ function showAIError(message) {
 }
 
 async function processAll() {
+  if (busy || !files.length) return;
   $('ai-error').hidden = true;
   $('ai-error').textContent = '';
   let llm;
@@ -57,6 +80,7 @@ async function processAll() {
   } catch (e) {
     showAIError(e.message);
     $('status').textContent = e.message;
+    setState('error');
     return;
   }
   const batch = [...files];
@@ -71,11 +95,16 @@ async function processAll() {
     };
   }
   busy = true;
+  setState('busy');
+  $('status').textContent = 'Preparing your emails…';
   $('go').disabled = true;
   $('files').disabled = true;
   document.querySelectorAll('input[name="mode"]').forEach(input => { input.disabled = true; });
-  $('results').replaceChildren();
+  ['key', 'url', 'model'].forEach(id => { $(id).disabled = true; });
+  clearDownloads();
   try {
+    // Let the browser paint the waiting state before parsing a large local file.
+    await new Promise(resolve => requestAnimationFrame(() => setTimeout(resolve, 0)));
     const { xlsx, report, rows, succeeded, failed } = await runBatch(batch, {
       domParser, entryDate: todayParis(), llm, mode,
       log: line => { $('status').textContent = line; },
@@ -104,20 +133,26 @@ async function processAll() {
     let resultMode = llm ? 'One-sentence English topics and quoted original issue excerpts' : 'Original excerpts enclosed in double quotes';
     if (llm && llm.failureCount) resultMode = `AI error affected ${llm.failureCount} entry/entries; original-excerpt fallback was approved`;
     $('status').textContent = `Done: ${succeeded}/${batch.length} file(s) read, ${failed} skipped. ${rows.length} entry/entries. ${resultMode}. ${xlsx ? 'One Excel file contains the entire batch. Use the link below to download it again.' : 'No Excel file generated.'}`;
+    setState(xlsx ? 'success' : 'error');
   } catch (e) {
+    setState('error');
     $('status').textContent = `Failed to generate the batch workbook: ${e && e.message ? e.message : e}`;
   } finally {
     busy = false;
     $('files').disabled = false;
     document.querySelectorAll('input[name="mode"]').forEach(input => { input.disabled = false; });
+    ['key', 'url', 'model'].forEach(id => { $(id).disabled = false; });
     $('go').disabled = !files.length;
   }
 }
 
 $('files').addEventListener('change', e => setFiles(e.target.files));
+$('key').addEventListener('input', () => {
+  $('mode-badge').textContent = $('key').value.trim() ? 'AI-assisted processing' : 'local processing';
+});
 const drop = $('drop');
-drop.addEventListener('dragover', e => { e.preventDefault(); drop.classList.add('over'); });
-drop.addEventListener('dragleave', () => drop.classList.remove('over'));
+drop.addEventListener('dragover', e => { e.preventDefault(); if (!busy) drop.classList.add('over'); });
+drop.addEventListener('dragleave', e => { if (!drop.contains(e.relatedTarget)) drop.classList.remove('over'); });
 drop.addEventListener('drop', e => {
   e.preventDefault();
   drop.classList.remove('over');

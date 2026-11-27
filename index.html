@@ -3,72 +3,88 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <!-- Scripts only from this site; AI requests go only to the configured HTTPS endpoint. -->
-  <meta http-equiv="Content-Security-Policy"
-        content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https:; form-action 'none'; base-uri 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https:; form-action 'none'; base-uri 'none'">
   <meta name="referrer" content="no-referrer">
+  <meta name="theme-color" content="#fdfbf9">
+  <meta name="description" content="Turn Outlook emails into a tidy Excel follow-up tracker. Original excerpts, optional AI summaries, and one workbook for your whole batch.">
   <link rel="icon" href="data:,">
-  <title>Email to Excel Follow-up Tracker</title>
+  <title>Email to Excel — a little less inbox</title>
   <link rel="stylesheet" href="./src/style.css">
 </head>
 <body>
-  <main>
-    <h1>Email to Excel Follow-up Tracker</h1>
-    <p class="privacy">Convert Outlook emails into an Excel follow-up tracker. Without an API key, processing stays in your browser. With a key, email text is sent to your selected AI provider; the Vercel version forwards it through this website.</p>
-    <section>
-      <h2>1. Select emails</h2>
-      <label id="drop" class="drop" for="files">
-        <span>Drop <b>.msg</b> files here or <u>click to choose</u> — one Excel file for the entire batch</span>
-        <span class="hint">In Outlook, drag emails to your desktop to save them as .msg files.</span>
-        <span class="hint">Choose how to count entries below. Either mode exports one Excel file for the entire batch.</span>
-        <input id="files" type="file" accept=".msg" multiple>
-      </label>
-      <ul id="picked"></ul>
-      <fieldset id="processing-mode">
-        <legend>Processing mode</legend>
-        <label><input type="radio" name="mode" value="files" checked> Multi-file mode — one row per uploaded .msg file</label>
-        <p class="hint">11 readable files = 11 data rows. Attached emails are context, not extra rows.</p>
-        <label><input type="radio" name="mode" value="nested"> Nested mode — expand embedded .msg emails into separate rows</label>
-        <p class="hint">Recursively lists the innermost attached emails. Container emails are not separate rows; a file without attached emails contributes its own row.</p>
-      </fieldset>
-    </section>
-    <section>
-      <details id="ai" open>
-        <summary><h2>2. Summary and original issue excerpt (optional AI)</h2></summary>
-        <p class="hint">
-          Enter your DeepSeek API key for an <b>English one-sentence topic Summary</b> and a <b>short original excerpt</b> of the core issue or request.<br>
-          Leave the key blank to use original-text excerpts without AI.<br>
-          Your key is cleared when you reload or close this page. The application does not store keys or email content. Use AI only when permitted to share the content with your provider and this site's hosting service.
-        </p>
-        <div class="grid">
-          <label for="key">API key</label>
-          <input id="key" type="password" autocomplete="off" spellcheck="false" placeholder="Enter your DeepSeek API key" aria-describedby="key-help">
+  <a class="skip-link" href="#workspace">Skip to email workspace</a>
+  <header class="site-header wrap">
+    <a class="brand" href="#" aria-label="Email to Excel home"><span class="brand-icon" aria-hidden="true">↗</span> email to excel<span class="brand-dot">.</span></a>
+    <a class="pill header-action" href="#workspace">let’s get organised <span aria-hidden="true">↘</span></a>
+  </header>
+  <main class="wrap">
+    <section class="hero" aria-labelledby="page-title">
+      <div class="hero-copy">
+        <p class="annotation">a little less inbox, a little more clarity.</p>
+        <h1 id="page-title">messy emails.<br><span class="marked">tidy follow-ups.</span></h1>
+        <p class="intro">Give your Outlook emails a fresh page. Gather the requests, keep the details, and take one neat Excel tracker with you.</p>
+        <div class="hero-notes"><span>English &amp; French</span><span>Original subjects, always</span></div>
+      </div>
+      <div class="notebook-scene" aria-hidden="true">
+        <span class="star-sticker">✳</span>
+        <div class="back-sheet"></div>
+        <div class="notebook">
+          <div class="notebook-top"><span>THE FOLLOW-UP BOOK</span><span>01 / 01</span></div>
+          <h2>goodbye, loose ends.</h2>
+          <div class="notebook-label"><span>from</span><strong>your inbox</strong><span>to</span><strong>a clearer day</strong></div>
+          <div class="sample-row"><span class="check">✓</span><span>the request</span><span>noted</span></div>
+          <div class="sample-row"><span class="check">✓</span><span>the next step</span><span>clear</span></div>
+          <div class="sample-row"><span class="check">✓</span><span>the little details</span><span>kept</span></div>
+          <span class="notebook-foot">.msg in <span>→</span> .xlsx out</span>
         </div>
-        <p id="key-help" class="hint">Ready to use with deepseek-flash. Only your API key is required.</p>
-        <p id="ai-error" class="warn" role="alert" hidden></p>
-        <p class="hint">If AI fails, an error and confirmation dialog appear. Original-excerpt fallback requires your approval; Cancel stops the batch without an Excel download.</p>
-        <details id="advanced">
-          <summary>Advanced: change provider or model</summary>
-          <div class="grid">
-            <label for="url">API base URL</label>
-            <input id="url" type="url" autocomplete="off" spellcheck="false" placeholder="https://api.deepseek.com" aria-describedby="provider-help">
-            <label for="model">Model</label>
-            <input id="model" type="text" autocomplete="off" spellcheck="false" placeholder="deepseek-flash" aria-describedby="provider-help">
-          </div>
-          <p id="provider-help" class="hint">Both fields are editable. Blank fields use the DeepSeek defaults. The Vercel relay supports the official DeepSeek and OpenAI Chat Completions endpoints; use the matching provider's key and model.</p>
-        </details>
-      </details>
+        <span class="paper-sticker">less digging.<br>more doing.</span>
+        <span class="scene-caption annotation">all together, at last. ⤴</span>
+      </div>
     </section>
-    <section>
-      <h2>3. Export the entire batch to one Excel file</h2>
-      <p class="hint">Summary distills the topic into one sentence. Issues description quotes only the core original sentences, excluding openings, closings and signatures. For multilingual emails, one English or French version is sufficient. All original excerpts are enclosed in double quotes.</p>
-      <button id="go" type="button" disabled>Generate batch Excel</button>
-      <p id="status" role="status"></p>
-      <ul id="results"></ul>
+
+    <section id="workspace" class="workspace" aria-label="Email conversion workspace">
+      <div class="workspace-heading"><div><span class="eyebrow">YOUR WORKSPACE</span><h2>let’s sort things out.</h2></div><span class="mode-badge" id="mode-badge">local processing</span></div>
+      <div class="work-grid">
+        <section class="panel upload-panel" aria-labelledby="upload-title">
+          <div class="panel-heading"><span class="step">01</span><h3 id="upload-title">bring your emails.</h3><span class="file-count" id="file-count">0 files</span></div>
+          <label id="drop" class="drop" for="files">
+            <svg class="envelope" width="58" height="48" viewBox="0 0 58 48" fill="none" aria-hidden="true"><rect x="4" y="10" width="50" height="34" rx="5" stroke="currentColor" stroke-width="1.5"/><path d="m5 13 24 18 24-18M6 42l15-15m31 15L37 27" stroke="currentColor" stroke-width="1.5"/><path d="M29 1v13m-5-5 5 5 5-5" stroke="#ce500a" stroke-width="2"/></svg>
+            <strong>your inbox, meet your outbox.</strong>
+            <span>Drop your .msg files here, or <span class="choose">browse files</span></span>
+            <span class="hint">Save emails from Outlook to your computer first.</span>
+            <input id="files" type="file" accept=".msg" multiple aria-label="Choose Outlook .msg files">
+          </label>
+          <ul id="picked" aria-label="Selected files" aria-live="polite"></ul>
+          <fieldset id="processing-mode">
+            <legend>How should we count your entries?</legend>
+            <label class="mode-option"><input type="radio" name="mode" value="files" checked><span><strong>One file, one row</strong><span class="hint">Attached emails add context, not extra rows.</span></span><span class="option-mark" aria-hidden="true">↗</span></label>
+            <label class="mode-option"><input type="radio" name="mode" value="nested"><span><strong>Unpack attached emails</strong><span class="hint">One row per innermost email. No attachments? Use the email itself.</span></span><span class="option-mark" aria-hidden="true">↗</span></label>
+          </fieldset>
+        </section>
+
+        <section class="panel ai-panel" aria-labelledby="ai-title">
+          <details id="ai" open>
+            <summary class="panel-heading"><span class="step">02</span><h3 id="ai-title">a little help, optional.</h3><span class="details-toggle" aria-hidden="true">+</span></summary>
+            <p class="section-copy">Add an AI key for a one-sentence English summary. The issue stays a short quote from the original email.</p>
+            <div class="key-field"><label for="key">Your API key <span>optional</span></label><input id="key" type="password" autocomplete="off" spellcheck="false" placeholder="Paste your DeepSeek API key" aria-describedby="key-help"></div>
+            <p id="key-help" class="hint">Ready for deepseek-flash. Only your API key is needed.</p>
+            <p id="ai-error" class="warn" role="alert" hidden></p>
+            <div class="local-note"><span aria-hidden="true">↳</span><p><strong>No key? No problem.</strong><br>You’ll get original-language excerpts, processed right in your browser.</p></div>
+            <details id="advanced"><summary>Change provider or model <span aria-hidden="true">↗</span></summary><div class="grid"><label for="url">API base URL</label><input id="url" type="url" autocomplete="off" spellcheck="false" placeholder="https://api.deepseek.com" aria-describedby="provider-help"><label for="model">Model</label><input id="model" type="text" autocomplete="off" spellcheck="false" placeholder="deepseek-flash" aria-describedby="provider-help"></div><p id="provider-help" class="hint">Blank fields use DeepSeek defaults. This Vercel site supports official DeepSeek and OpenAI Chat Completions endpoints. Use the matching key and model.</p></details>
+            <p class="privacy">Your key is cleared on reload and is not saved. With AI, email text passes through this website to your provider. If AI fails, you choose whether to continue with original excerpts or cancel.</p>
+          </details>
+        </section>
+      </div>
+
+      <section id="export-panel" class="export-panel" data-state="idle" aria-labelledby="export-title">
+        <div class="export-heading"><span class="step">03</span><div><h3 id="export-title">one batch. one fresh start.</h3><p class="hint">All your entries, together in one Excel workbook.</p></div><button id="go" class="pill" type="button" disabled><span class="button-spinner" aria-hidden="true"></span><span id="go-label">Create my Excel</span><span class="button-arrow" aria-hidden="true">↗</span></button></div>
+        <div id="waiting" class="waiting" hidden><div class="loading-pages" aria-hidden="true"><span></span><span></span><span></span></div><div><strong>putting the pieces together…</strong><p class="hint">Reading emails and preparing your workbook. Please keep this page open.</p></div><span id="elapsed" class="elapsed">0s</span><div class="loading-track" aria-hidden="true"><span></span></div></div>
+        <p id="status" role="status" aria-live="polite" aria-atomic="true"></p>
+        <ul id="results" aria-label="Downloads and processing notes"></ul>
+      </section>
+      <p class="workspace-footnote">Original subjects stay untouched. Entry date is today. Last remind Date is the email’s sending date.</p>
     </section>
-    <footer>
-      <a href="https://github.com/jwen0001-collab/msg-to-excel-web" rel="noopener noreferrer">Source code</a>
-    </footer>
+    <footer><div><span class="footer-title">a place for every follow-up.</span><span>Made for the details that matter.</span></div><a href="https://github.com/jwen0001-collab/msg-to-excel-web" rel="noopener noreferrer">View source <span aria-hidden="true">↗</span></a></footer>
   </main>
   <script type="module" src="./src/main.js"></script>
 </body>
